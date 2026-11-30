@@ -1,25 +1,51 @@
-# Marketing Lead Funnel
+# Marketing lead funnel and channel quality
+
+> Synthetic case study. The data is fictional and was generated for this project. Analysis in Python (pandas); a Power BI draft is also included but not tested (see "Power BI status").
 
 ## Business question
-Which acquisition channels turn leads into won deals most effectively and fastest, regardless of how many leads they bring in?
+Which acquisition channels turn leads into won deals most effectively and fastest, regardless of how many leads they bring?
 
-## Data and method
-All data is synthetic. It is not real company or customer data. The file has 350 leads. Cleaning steps (written in Power Query M in Queries.pq, not yet run in Power BI Desktop; the .pbix embeds the already-cleaned tables):
-- Forced IsQualified to 1 for 5 won leads that were flagged unqualified. Qualified leads rise from 135 to 140.
-- Set 4 negative close durations (closed before created) to null, leaving 24 valid days-to-close values. The raw ClosedDate stays in the table, and the measure Won Deals With Invalid Dates counts these 4 deals, so they are not hidden. Avg Days to Close averages only the 24 valid ones.
-- Used DIVIDE so a campaign with no qualified leads shows blank, not 0%. The Webinar-Pilot campaign has 10 leads and 0 qualified. Podcast Sponsor has no leads.
+## Key findings
+- **Funnel:** 350 leads, 140 qualified (40.0%), 28 won. Qualified-to-won rate is 20.0%.
+- **Referral wins the most from the fewest leads:** 11.4% of leads, 39.3% of wins. Lead-to-won rate 27.5%, 20.9 days to close on average.
+- **Paid Search brings the most leads and few wins:** 34.3% of leads, 14.3% of wins. Lead-to-won rate 3.3%, 42.0 days.
+- **Email:** 8.2% in 52.7 days. **Webinar:** 5.0% in 54.7 days.
+- **By campaign:** Customer Referral (28.0%) and Partner Referral (26.7%) lead. Search-Generic is lowest among campaigns with wins (2.9%). Webinar-Pilot has 10 leads and none qualified.
+- **Won deal value:** Referral EGP 114,430, Email 109,180, Paid Search 38,550, Webinar 33,690. Average deal EGP 10,566.
+- Won leads had an average lead score of 78.8 against 50.1 for the rest.
 
-## Findings
-Of 140 qualified leads, 28 were won, a qualified-to-won rate of 20.0% (20.7% before the fix). Paid Search brought 34.3% of leads but 14.3% of wins, with a lead-to-won rate of 3.3% and 42.0 days to close on average. Referral brought 11.4% of leads but 39.3% of wins, with a rate of 27.5% and 20.9 days. Email converted 8.2% in 52.7 days and Webinar 5.0% in 54.7 days.
+![channel share and speed](channel_share_and_speed.png)
+![lead to won by channel](lead_to_won_by_channel.png)
 
-## Model and measures
-Star schema: FactLeads linked many-to-one to DimDate (with a YearMonth column for chart ordering), DimCampaign and DimRegion. Measures: Leads, Qualified Leads, Won Deals, Qualification Rate, Qualified-to-Won Rate, Lead-to-Won Rate, Avg Days to Close, Avg Deal Value, Won Deals With Invalid Dates. The report has two pages: funnel overview, and channel and campaign quality.
+## Method
+Cleaning rules (same as `Queries.pq`):
+- 5 won leads were flagged unqualified. They are counted as qualified: 135 becomes 140, and the qualified-to-won rate moves from 20.7% to 20.0%.
+- 4 won deals have a close date before the created date. Their days-to-close is left blank, so average days to close uses the 24 valid deals. The deals still count as won.
+- A campaign with no qualified leads shows a blank rate, not 0%.
+
+## Validation
+`analysis.py` asserts 350 unique leads, 140 qualified, 28 won, 24 valid close times and 4 invalid ones. The checks pass. `Expected_Results.json` holds the same reference figures.
+
+## What I would check next
+1. Compare cost per won deal by channel: no spend data is in this file.
+2. Test what makes Paid Search leads convert poorly.
+3. Check whether Referral can scale, or whether it only works at this volume.
 
 ## Limits
-Small synthetic sample, for illustration only. Channel differences show association, not cause. Channels with few wins (4 each for Paid Search and Webinar) give unstable rates.
+Small synthetic sample. Channel differences show association, not cause. Paid Search and Webinar each have only 4 wins, so their rates and close times are unstable. Referral leads may be better because they arrive already qualified by a person.
 
-## Status
-Results were recomputed in Python (pandas) and the DAX was checked with a third-party DAX engine. The generated .pbix file has not yet been opened in Power BI Desktop and still needs to be tested there.
+## Files
+`Synthetic_Inputs.xlsx`, `analysis.py`, `Expected_Results.json`, `Queries.pq`, `Measures.dax`, `.pbix` draft.
 
-## Provenance
-Design (schema, measures, report pages, data rules) was drafted with Claude, then implemented by a separate tool chain. Data generation, the .pbix build and all number checks were done outside Claude. Nothing here is verified by Claude or by Power BI Desktop. Prepared with assistant support, not prior independent work or a real company engagement.
+## Run it
+```
+pip install -r requirements.txt
+python analysis.py
+```
+Reads `Synthetic_Inputs.xlsx`, runs the checks, prints the tables, and writes the CSV summaries and the charts in `images/`.
+
+## Power BI status
+A generated `.pbix` draft is included. It has not been opened or tested in Power BI Desktop, and the M and DAX in `Queries.pq` and `Measures.dax` have not been run there. Relationships, refresh, visuals and slicers still need native testing. Every number in this README comes from `analysis.py` (pandas), not from Power BI.
+
+---
+Synthetic data, prepared with assistant support. Not prior independent work and not a real company engagement. No employer or customer data is included.
