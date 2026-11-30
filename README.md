@@ -14,8 +14,8 @@ Which acquisition channels turn leads into won deals most effectively and fastes
 - **Won deal value:** Referral EGP 114,430, Email 109,180, Paid Search 38,550, Webinar 33,690. Average deal EGP 10,566.
 - Won leads had an average lead score of 78.8 against 50.1 for the rest.
 
-![channel share and speed](channel_share_and_speed.png)
-![lead to won by channel](lead_to_won_by_channel.png)
+![channel share and speed](images/channel_share_and_speed.svg)
+![lead to won by channel](images/lead_to_won_by_channel.svg)
 
 ## Method
 Cleaning rules (same as `Queries.pq`):
